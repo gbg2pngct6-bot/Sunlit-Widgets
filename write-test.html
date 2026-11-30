@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sunlit Tropical — Write Test Successful</title>
+  <style>
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, #ffe28a, #ffae93 50%, #6bd5c4);
+      color: #123c37;
+      font: 1rem system-ui, sans-serif;
+    }
+
+    main {
+      margin: 1rem;
+      padding: clamp(1.5rem, 6vw, 3rem);
+      border-radius: 1.5rem;
+      background: #fff9e8;
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0 0 1.5rem;
+    }
+
+    button {
+      padding: 0.75rem 1.25rem;
+      border: 2px solid #123c37;
+      border-radius: 2rem;
+      background: #6bd5c4;
+      color: inherit;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button[aria-pressed="true"] {
+      background: #ffae93;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Sunlit Tropical — Write Test Successful</h1>
+    <button type="button" aria-pressed="false">Change color</button>
+  </main>
+  <script>
+    const button = document.querySelector('button');
+
+    button.addEventListener('click', () => {
+      const isPressed = button.getAttribute('aria-pressed') === 'true';
+      button.setAttribute('aria-pressed', String(!isPressed));
+    });
+  </script>
+</body>
+</html>
