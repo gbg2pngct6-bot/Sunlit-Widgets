@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sunlit Tropical — Daylight</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, sans-serif;
+    }
+
+    .widget {
+      --paper: #f7e4d6;
+      --ink: #382526;
+      --muted: #69413f;
+      --rule: #ad817c;
+      --control: #f9ede5;
+      --sky: #e7a08f;
+      --glow: #ffc97e;
+      --orb: #fff1bc;
+      --sea: #8ab5b0;
+      --swell: #568d8c;
+      --surf: #b9d8ca;
+      --palm: #385d59;
+      --orb-offset: 34px;
+      --orb-scale: 1;
+      --tide: 5px;
+      --stars: 0;
+      --moon: 0;
+      --sun: 1;
+
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      min-block-size: 180px;
+      block-size: clamp(180px, 100vh, 200px);
+      block-size: clamp(180px, 100svh, 200px);
+      overflow: hidden;
+      padding: 5px clamp(12px, 4vw, 26px) 12px;
+      border: 1px solid var(--rule);
+      border-radius: 16px;
+      background-color: var(--paper);
+      color: var(--ink);
+      transition: background-color 500ms ease, color 500ms ease, border-color 500ms ease;
+    }
+
+    .widget[data-theme="daylight"] {
+      --paper: #e9f2dc;
+      --ink: #143e36;
+      --muted: #37584d;
+      --rule: #769d8c;
+      --control: #f2f8e9;
+      --sky: #75c8c0;
+      --glow: #ffe596;
+      --orb: #fff8cf;
+      --sea: #59aaa6;
+      --swell: #327f83;
+      --surf: #b2e5d2;
+      --palm: #285d52;
+      --orb-offset: 0px;
+      --orb-scale: .88;
+      --tide: 0px;
+    }
+
+    .widget[data-theme="sunset"] {
+      --paper: #f4ded7;
+      --ink: #422a40;
+      --muted: #6f454e;
+      --rule: #ae7983;
+      --control: #f9e9e5;
+      --sky: #b56f87;
+      --glow: #fda26b;
+      --orb: #ffe1ab;
+      --sea: #8d819c;
+      --swell: #5b577d;
+      --surf: #d4abba;
+      --palm: #534057;
+      --orb-offset: 55px;
+      --orb-scale: 1.14;
+      --tide: 9px;
+    }
+
+    .widget[data-theme="moonlight"] {
+      --paper: #172638;
+      --ink: #f0f5f7;
+      --muted: #bfcedc;
+      --rule: #6e829c;
+      --control: #24384e;
+      --sky: #253853;
+      --glow: #7a9bc7;
+      --orb: #e1eafd;
+      --sea: #375577;
+      --swell: #223c56;
+      --surf: #7494ae;
+      --palm: #0e1d2d;
+      --orb-offset: 12px;
+      --orb-scale: .91;
+      --tide: 3px;
+      --stars: 1;
+      --moon: 1;
+      --sun: 0;
+    }
+
+    .landscape,
+    .stars,
+    .sea {
+      position: absolute;
+    }
+
+    .landscape {
+      --edge: 76%;
+      z-index: -1;
+      inset: 0 0 0 25%;
+      overflow: hidden;
+      background-color: var(--sky);
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--edge));
+      mask-image: linear-gradient(to right, transparent, #000 var(--edge));
+      transition: background-color 500ms ease;
+    }
+
+    .stars {
+      inset: 0 0 40%;
+      background:
+        radial-gradient(circle at 35% 24%, #e5efff 0 1px, transparent 1.7px),
+        radial-gradient(circle at 48% 57%, #b4c7ed 0 1px, transparent 1.7px),
+        radial-gradient(circle at 59% 17%, #b4c7ed 0 1px, transparent 1.7px),
+        radial-gradient(circle at 78% 41%, #e5efff 0 1px, transparent 1.7px),
+        radial-gradient(circle at 87% 27%, #b4c7ed 0 1px, transparent 1.7px),
+        radial-gradient(circle at 94% 61%, #e5efff 0 1px, transparent 1.7px);
+      opacity: var(--stars);
+      transition: opacity 500ms ease;
+    }
+
+    .orb {
+      position: absolute;
+      inset-block-start: 43px;
+      inset-inline-end: 19%;
+      inline-size: clamp(33px, 8vw, 49px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      filter: drop-shadow(0 0 16px var(--glow));
+      transform: translateY(var(--orb-offset)) scale(var(--orb-scale));
+      transition: filter 650ms ease, transform 650ms ease;
+    }
+
+    .orb::before,
+    .orb::after {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      content: "";
+      background-color: var(--orb);
+      transition: background-color 500ms ease, opacity 500ms ease;
+    }
+
+    .orb::before { opacity: var(--sun); }
+
+    .orb::after {
+      -webkit-mask-image: radial-gradient(circle at 68% 28%, transparent 54%, #000 56%);
+      mask-image: radial-gradient(circle at 68% 28%, transparent 54%, #000 56%);
+      opacity: var(--moon);
+    }
+
+    .sea {
+      inset: auto 0 0;
+      block-size: 39%;
+      border-block-start: 1px solid var(--surf);
+      background-color: var(--sea);
+      transition: background-color 500ms ease, border-color 500ms ease;
+    }
+
+    .sea::before,
+    .sea::after {
+      position: absolute;
+      inset-inline-start: -15%;
+      inline-size: 135%;
+      block-size: 100%;
+      border-block-start: 1px solid var(--surf);
+      border-radius: 48% 52% 0 0 / 22% 34% 0 0;
+      content: "";
+      transition: background-color 500ms ease, border-color 500ms ease, transform 650ms ease;
+    }
+
+    .sea::before {
+      inset-block-start: 14px;
+      background-color: var(--sea);
+      transform: translateY(var(--tide)) rotate(-4deg);
+    }
+
+    .sea::after {
+      inset-block-start: 32px;
+      background-color: var(--swell);
+      transform: translateY(calc(0px - var(--tide))) rotate(5deg);
+    }
+
+    .palm {
+      position: absolute;
+      inset-inline-end: -8px;
+      inset-block-end: -9px;
+      inline-size: 81px;
+      block-size: 100px;
+      color: var(--palm);
+      opacity: .76;
+      transition: color 500ms ease;
+    }
+
+    .trunk {
+      position: absolute;
+      inset: 17px 0 0 29px;
+      border: solid currentColor;
+      border-width: 0 0 0 6px;
+      border-radius: 100% 0 0 0;
+      transform: rotate(-17deg);
+    }
+
+    .frond {
+      position: absolute;
+      inset-block-start: 19px;
+      inset-inline-start: 35px;
+      inline-size: 40px;
+      block-size: 16px;
+      border-block-start: 6px solid currentColor;
+      border-radius: 100% 85% 0 0;
+      transform: rotate(var(--angle));
+      transform-origin: left top;
+    }
+
+    .frond:nth-of-type(2) { --angle: -17deg; }
+    .frond:nth-of-type(3) { --angle: -58deg; }
+    .frond:nth-of-type(4) { --angle: -109deg; }
+    .frond:nth-of-type(5) { --angle: -155deg; }
+    .frond:nth-of-type(6) { --angle: 19deg; }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: .72rem;
+      font-weight: 650;
+      line-height: 1.3;
+      letter-spacing: .07em;
+      text-wrap: balance;
+    }
+
+    .preview {
+      flex: none;
+      position: relative;
+    }
+
+    .preview::before {
+      position: absolute;
+      inset: 7px 0;
+      border: 1px solid var(--rule);
+      border-radius: 99px;
+      background-color: var(--control);
+      content: "";
+      pointer-events: none;
+      transition: background-color 500ms ease, border-color 500ms ease;
+    }
+
+    .preview::after {
+      position: absolute;
+      inset: 18px 12px auto auto;
+      inline-size: 5px;
+      block-size: 5px;
+      border: solid currentColor;
+      border-width: 0 1px 1px 0;
+      transform: rotate(45deg);
+      content: "";
+      pointer-events: none;
+    }
+
+    select {
+      position: relative;
+      appearance: none;
+      min-block-size: 44px;
+      inline-size: 94px;
+      padding: 0 22px 0 10px;
+      border: 0;
+      border-radius: 99px;
+      background: transparent;
+      color: inherit;
+      font: 600 .75rem system-ui, sans-serif;
+      cursor: pointer;
+    }
+
+    select:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: -3px;
+    }
+
+    option {
+      background-color: var(--control);
+      color: var(--ink);
+    }
+
+    .readout {
+      align-self: center;
+      justify-self: start;
+    }
+
+    .greeting {
+      margin: 0;
+      font: 500 clamp(1.125rem, 4vw, 1.45rem)/1.15 Georgia, serif;
+    }
+
+    .clock {
+      display: block;
+      margin-block: 1px 3px;
+      font-size: clamp(1.85rem, 7vw, 2.35rem);
+      font-weight: 560;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.12;
+      letter-spacing: -.045em;
+    }
+
+    .date,
+    .reminder {
+      margin: 0;
+      color: var(--muted);
+      font-size: .75rem;
+      font-weight: 550;
+      line-height: 1.25;
+      transition: color 500ms ease;
+    }
+
+    .reminder {
+      justify-self: start;
+      position: relative;
+      max-inline-size: 100%;
+      padding: 6px 9px 6px 19px;
+      border-radius: 99px;
+      background-color: var(--control);
+      transition: background-color 500ms ease, color 500ms ease;
+    }
+
+    .reminder::before {
+      position: absolute;
+      inset: calc(50% - 2px) auto auto 9px;
+      inline-size: 4px;
+      block-size: 4px;
+      border-radius: 50%;
+      background: currentColor;
+      content: "";
+    }
+
+    @media (max-width: 340px) {
+      .landscape {
+        --edge: 90%;
+        inset-inline-start: 39%;
+      }
+
+      .orb { inset-inline-end: 15%; }
+      .palm { transform: scale(.78); transform-origin: bottom right; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="widget">
+    <div class="landscape" aria-hidden="true">
+      <div class="stars"></div>
+      <div class="orb"></div>
+      <div class="sea"></div>
+      <div class="palm">
+        <span class="trunk"></span>
+        <span class="frond"></span>
+        <span class="frond"></span>
+        <span class="frond"></span>
+        <span class="frond"></span>
+        <span class="frond"></span>
+      </div>
+    </div>
+
+    <header>
+      <h1>Sunlit Tropical — Daylight</h1>
+      <div class="preview">
+        <select aria-label="Preview theme">
+          <option value="auto">Auto</option>
+          <option value="sunrise">Sunrise</option>
+          <option value="daylight">Daylight</option>
+          <option value="sunset">Sunset</option>
+          <option value="moonlight">Moonlight</option>
+        </select>
+      </div>
+    </header>
+
+    <div class="readout">
+      <p class="greeting"></p>
+      <time class="clock" aria-describedby="clock-location"></time>
+      <p class="date"><time></time> · <span id="clock-location">Istanbul</span></p>
+    </div>
+    <p class="reminder"></p>
+  </main>
+
+  <script>
+    const timeZone = 'Europe/Istanbul';
+    const localTimeFormat = new Intl.DateTimeFormat('en-GB', {
+      timeZone, hourCycle: 'h23',
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit'
+    });
+    const dateFormat = new Intl.DateTimeFormat('en-US', {
+      timeZone, weekday: 'short', month: 'short', day: 'numeric'
+    });
+    const themes = {
+      sunrise: ['Good morning!', 'Start with one small intention.'],
+      daylight: ['Hello, sunshine!', 'Pause for a sip and a stretch.'],
+      sunset: ['Good evening!', 'Notice one thing that went well.'],
+      moonlight: ['Good night!', 'Give yourself time to unwind.']
+    };
+
+    const widget = document.querySelector('.widget');
+    const preview = widget.querySelector('select');
+    const greeting = widget.querySelector('.greeting');
+    const reminder = widget.querySelector('.reminder');
+    const clock = widget.querySelector('.clock');
+    const date = widget.querySelector('.date time');
+
+    function themeForHour(hour) {
+      if (hour < 5 || hour >= 21) return 'moonlight';
+      if (hour < 11) return 'sunrise';
+      if (hour < 17) return 'daylight';
+      return 'sunset';
+    }
+
+    function render() {
+      const now = new Date();
+      const localTime = Object.fromEntries(
+        localTimeFormat.formatToParts(now).map(({ type, value }) => [type, value])
+      );
+      const { year, month, day, hour, minute, second } = localTime;
+      const theme = preview.value === 'auto' ? themeForHour(Number(hour)) : preview.value;
+
+      clock.textContent = `${hour}:${minute}:${second}`;
+      clock.dateTime = now.toISOString();
+
+      const localDate = `${year}-${month}-${day}`;
+      if (date.dateTime !== localDate) {
+        date.dateTime = localDate;
+        date.textContent = dateFormat.format(now);
+      }
+
+      if (widget.dataset.theme !== theme) {
+        widget.dataset.theme = theme;
+        [greeting.textContent, reminder.textContent] = themes[theme];
+      }
+    }
+
+    preview.addEventListener('change', render);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) render();
+    });
+    render();
+    setInterval(render, 1000);
+  </script>
+</body>
+</html>
